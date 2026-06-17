@@ -171,6 +171,8 @@ def finalize_catalog(
 		for d in forecast_days
 	]
 	ny, nx = merged_grid_shape(crops)
+	latitudes = merged_grid_latitudes(lats, crops)
+	longitudes = merged_grid_longitudes(lons, crops)
 	writer.write_latest_json(
 		reference_time,
 		valid_times,
@@ -178,6 +180,8 @@ def finalize_catalog(
 		grid_nx=nx,
 		grid_ny=ny,
 		temporal_resolution_seconds=86400,
+		grid_lat_min=float(latitudes[-1]),
+		grid_lon_min=float(longitudes[0]),
 	)
 	return {
 		'grid_ny': ny,

@@ -74,8 +74,10 @@ See [MAP_VISUALIZATION.md](MAP_VISUALIZATION.md).
 
 ## Open-Meteo repo (not in this repository)
 
-- Swift `paraglidable_flyability` domain + `/v1/forecast` reader (reads **output** OM only)
+- **Map / spatial catalog client docs:** [open-meteo/docs/paraglidable-flyability.md](../../open-meteo/docs/paraglidable-flyability.md)
+- **Grid reference:** [open-meteo/docs/map-client-spatial-grids.md](../../open-meteo/docs/map-client-spatial-grids.md#paraglidable-flyability-paraglidable_flyability)
 - nginx serves rsynced catalog from open-meteo `data_spatial` volume
+- Future: Swift `paraglidable_flyability` domain + `/v1/forecast` reader — **spatial catalog only** (same pattern as `soaring_alps`; no `data/paraglidable_flyability/` chunks)
 - **No** `gfs_global` ingest extension required
 
 ## Production deploy (Stenar)

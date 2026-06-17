@@ -74,10 +74,15 @@ class OmSpatialCatalogWriter:
 		grid_nx: int,
 		grid_ny: int,
 		temporal_resolution_seconds: int = 10800,
+		grid_lat_min: Optional[float] = None,
+		grid_lon_min: Optional[float] = None,
 	):
 		"""Write domain-level latest.json for map clients and nginx static serving."""
+		now = datetime.now(timezone.utc)
 		payload = {
 			'reference_time': reference_time.replace(tzinfo=timezone.utc).isoformat().replace('+00:00', 'Z'),
+			'last_modified_time': now.isoformat().replace('+00:00', 'Z'),
+			'completed': True,
 			'valid_times': [
 				vt.replace(tzinfo=timezone.utc).isoformat().replace('+00:00', 'Z')
 				for vt in valid_times
@@ -92,6 +97,10 @@ class OmSpatialCatalogWriter:
 			'grid_projection': 'regular_ll',
 			'temporal_resolution_seconds': temporal_resolution_seconds,
 		}
+		if grid_lat_min is not None:
+			payload['grid_lat_min'] = grid_lat_min
+		if grid_lon_min is not None:
+			payload['grid_lon_min'] = grid_lon_min
 		path = os.path.join(self.domain_dir, 'latest.json')
 		with open(path, 'w', encoding='utf-8') as fout:
 			json.dump(payload, fout, indent=2)
