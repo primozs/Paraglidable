@@ -13,7 +13,7 @@ if [ "${1:-}" = "--dry-run" ]; then
 	DRY_RUN=1
 fi
 
-SRC="${PARAGLIDABLE_SRC:-/drives/drive2/paraglidable/data_spatial/paraglidable_flyability/}"
+SRC="${PARAGLIDABLE_SRC:-/drives/drive2/paraglidable/data/data_spatial/paraglidable_flyability/}"
 DST="${METEO_DST:-/drives/drive2/meteo/data/data_spatial/paraglidable_flyability/}"
 
 if [ ! -d "$SRC" ]; then

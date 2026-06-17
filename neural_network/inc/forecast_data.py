@@ -30,11 +30,17 @@ class ForecastData:
 		for h, meteo_file in enumerate(meteoFiles_6_12_18):
 			try:
 				gr = GribReader(meteo_file)
-				stacksHours += [gr.get_values_array(parametersVector, crops)]
+				stack = gr.get_values_array(parametersVector, crops)
+				if stack is None:
+					raise RuntimeError('Incomplete GRIB parameters in %s' % meteo_file)
+				stacksHours.append(stack)
 
 			except RuntimeError:
 				print("RuntimeError", meteo_file)
-				break
+				raise
+
+		if not stacksHours:
+			raise RuntimeError('No meteo GRIB hours could be read')
 
 		return np.concatenate(stacksHours)
 

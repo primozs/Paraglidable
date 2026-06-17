@@ -105,7 +105,7 @@ class GfsData:
 		# parameters_vector_all
 		################################################################################################
 
-		entireAtmosphere = [[('entireAtmosphere', 0), ('unknown', 0)]]
+		entireAtmosphere = [[('atmosphereSingleLayer', 0)]]
 
 		levelsAll = [[('isobaricInhPa', 1000)],
 		             [('isobaricInhPa', 900)],
@@ -126,7 +126,7 @@ class GfsData:
 		namesAll = [('Precipitable water', entireAtmosphere),  # PWAT
 		            ('Cloud water', entireAtmosphere),  # CWAT
 		            ('Vertical velocity', levelsAll),  # VVEL ?
-		            ('Geopotential Height', levelsAll),  # HGT
+		            ('Geopotential height', levelsAll),  # HGT
 		            ('Absolute vorticity', levelsAll),  # ABSV
 		            ('Temperature', levelsAll),  # TMP
 		            ('Relative humidity', levelsAll),  # RH
@@ -138,13 +138,13 @@ class GfsData:
 		################################################################################################
 
 		self.parameters_vector_all          = self.__create_parameters_vector(namesAll)
-		self.parameters_geopotential_height = self.__create_parameters_vector([('Geopotential Height', levels600)])
+		self.parameters_geopotential_height = self.__create_parameters_vector([('Geopotential height', levels600)])
 		self.parameters_wind                = self.__create_parameters_vector([(direction + ' component of wind', [lev])
 																			   for lev in levels600 for direction in ["U", "V"]])
 		self.parameters_humidity            = self.__create_parameters_vector([('Precipitable water', entireAtmosphere),  # PWAT
 		                                                                       ('Cloud water',        entireAtmosphere)]) # CWAT
 		self.parameters_other               = self.__create_parameters_vector([('Vertical velocity',   levelsAll),  # VVEL ?
-		                                                                       ('Geopotential Height', levelsAll),  # HGT
+		                                                                       ('Geopotential height', levelsAll),  # HGT
 		                                                                       ('Absolute vorticity',  levelsAll),  # ABSV
 		                                                                       ('Temperature',         levelsAll),  # TMP
 		                                                                       ('Relative humidity',   levelsAll)]) # RH
@@ -262,10 +262,10 @@ class FlightsData():
 
 	def get_flights_by_altitude_matrix(self, cells, nbWindAltitudes, super_resolution, problem_formulation_regression):
 
-		res = [ np.zeros( (len(cells)*super_resolution*super_resolution*self.nb_days, nbWindAltitudes), dtype=np.float ),
-				np.zeros( (len(cells)*super_resolution*super_resolution*self.nb_days, nbWindAltitudes), dtype=np.float ),
-				np.zeros( (len(cells)*super_resolution*super_resolution*self.nb_days, nbWindAltitudes), dtype=np.float ),
-				np.zeros( (len(cells)*super_resolution*super_resolution*self.nb_days, nbWindAltitudes), dtype=np.float )  ] # flyability at each altitude + fufu
+		res = [ np.zeros( (len(cells)*super_resolution*super_resolution*self.nb_days, nbWindAltitudes), dtype=np.float64 ),
+				np.zeros( (len(cells)*super_resolution*super_resolution*self.nb_days, nbWindAltitudes), dtype=np.float64 ),
+				np.zeros( (len(cells)*super_resolution*super_resolution*self.nb_days, nbWindAltitudes), dtype=np.float64 ),
+				np.zeros( (len(cells)*super_resolution*super_resolution*self.nb_days, nbWindAltitudes), dtype=np.float64 )  ] # flyability at each altitude + fufu
 
 		resLine = 0
 		for cell in tqdm.tqdm(cells):
@@ -331,13 +331,13 @@ class DaysData():
 
 	def getDow(self):
 
-		X = np.zeros((self.nb_days, 7), dtype=np.float)
+		X = np.zeros((self.nb_days, 7), dtype=np.float64)
 		X[np.arange(self.nb_days), [self.meteo_days[d].weekday() for d in range(self.nb_days)]] = 1.0
 		return X
 
 	def getDate(self):
 
-		return np.array([float(d)/float(self.nb_days-1) for d in range(self.nb_days)], dtype=np.float)
+		return np.array([float(d)/float(self.nb_days-1) for d in range(self.nb_days)], dtype=np.float64)
 
 
 #===================================================================================================
@@ -406,7 +406,7 @@ class SpotsData:
 		for kc, c in tqdm.tqdm(enumerate(cells)):
 			for ks in self.spots_by_cell[c]:
 				if ks in thresholded_spots:
-					Y_spot = np.zeros((nb_days,), dtype=np.float)
+					Y_spot = np.zeros((nb_days,), dtype=np.float64)
 					days_flown = [kd for kd in range(nb_days) if ks in self.flights_by_cell_day_spot[c][kd] and len(self.flights_by_cell_day_spot[c][kd][ks])>0]
 					Y_spot[days_flown] = 1.0
 					all_Y_cell_spot[kc] += [Y_spot]

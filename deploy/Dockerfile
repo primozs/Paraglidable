@@ -20,6 +20,11 @@ RUN pip install --no-cache-dir -r /tmp/requirements-openmeteo.txt \
 
 COPY neural_network/ /app/neural_network/
 
+RUN python -c "\
+from inc.forecast_om_core import run_cells_inference, process_forecast_day; \
+from inc.grib_downloader import ensure_forecast_day_gribs; \
+print('import ok')"
+
 ENV PYTHONUNBUFFERED=1
 ENV DATA_SPATIAL_DIRECTORY=/workspace/data_spatial/
 ENV PARAGLIDABLE_GRIB_CACHE=/workspace/cache/grib

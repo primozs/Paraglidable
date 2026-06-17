@@ -15,8 +15,8 @@ services:
       PARAGLIDABLE_BBOX: full
       PARAGLIDABLE_OUTPUT_MODE: minimal
     volumes:
-      - /drives/drive2/paraglidable:/workspace
-      - /drives/drive2/paraglidable/models:/app/neural_network/bin/models:ro
+      - /drives/drive2/paraglidable/data:/workspace
+      - /drives/drive2/paraglidable/data/models:/app/neural_network/bin/models:ro
     logging:
       driver: json-file
     deploy:

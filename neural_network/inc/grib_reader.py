@@ -71,6 +71,7 @@ class GribReader:
 
     def get_values_array(self, params, crops):
         stacks = []
+        missing = []
 
         for param in params:
             name, level = param
@@ -85,12 +86,16 @@ class GribReader:
                             stack = np.concatenate((stack, grb.values[crop[0]:crop[1],crop[2]:crop[3]].flatten()))
                         stacks += [stack]
 
-                except ValueError:
-                    pass
+                except (ValueError, AssertionError):
+                    missing.append((name, l))
 
-        if len(stacks) != len(params):
+        expected = sum(len(level) for _, level in params)
+        if len(stacks) != expected:
             print("len(stacks)", len(stacks))
             print("len(params)", len(params))
+            print("expected_stacks", expected)
+            if missing:
+                print("missing", missing[:12], ("..." if len(missing) > 12 else ""))
             return None
         else:
             return np.stack(stacks)

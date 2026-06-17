@@ -84,13 +84,14 @@ Standalone stack with own volume; results rsynced to open-meteo. See **[deploy/d
 
 ```bash
 ./deploy/build.sh 0.0.1
-./deploy/publish.sh 0.0.1
-./deploy/run-forecast.sh          # cron entry: forecast + rsync
+./deploy/run-forecast.sh          # forecast + rsync (use in crontab)
 ./deploy/run-forecast.sh --dry-run
 ```
 
+Cron/crontab examples: **[deploy/deploy.md](../deploy/deploy.md)** (forecast and rsync in one `run-forecast.sh` call).
+
 Host paths (default):
 
-- Local output: `/drives/drive2/paraglidable/data_spatial/paraglidable_flyability/`
+- Local output: `/drives/drive2/paraglidable/data/data_spatial/paraglidable_flyability/`
 - Rsync destination: `/drives/drive2/meteo/data/data_spatial/paraglidable_flyability/`
-- Model weights: `/drives/drive2/paraglidable/models/CLASSIFICATION_1.0.0/`
+- Model weights: `/drives/drive2/paraglidable/data/models/CLASSIFICATION_1.0.0/`

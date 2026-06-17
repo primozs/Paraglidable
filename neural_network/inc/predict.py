@@ -53,8 +53,8 @@ class Predict:
 		otherIdx = [[parameters_vector_all_with_hours.index(pX) for pX in meteoParamsOther[h]]         for h in range(3)]
 		windIdx  = [[parameters_vector_all_with_hours.index(pX) for pX in meteoParamsWind[h]]          for h in range(3)]
 
-		self.X_rain  = [                          meteo_matrix[:, rainIdx[h] ]                 for h in range(3)]
-		self.X_other = [                          meteo_matrix[:, otherIdx[h]]                 for h in range(3)]
+		self.X_rain  = [meteo_matrix[:, rainIdx[h]].astype(np.float32)  for h in range(3)]
+		self.X_other = [meteo_matrix[:, otherIdx[h]].astype(np.float32) for h in range(3)]
 		self.X_wind  = [Utils.convert_wind_matrix(meteo_matrix[:, windIdx[h] ], self.wind_dim) for h in range(3)]
 
 		# Load and apply normalization
@@ -84,28 +84,28 @@ class Predict:
 		# On suppose nb_days=bcp et nbCells=1
 
 		# 0) date (nbCells, )
-		all_X += [np.ones((nb_cells,), dtype=np.float)]
+		all_X += [np.ones((nb_cells,), dtype=np.float32)]
 
 		# 1) DOW hot vectors (nbCells, 7)
-		all_X += [np.repeat([np.array(prediction_dow, dtype=np.float)], nb_cells, 0)]
+		all_X += [np.repeat([np.array(prediction_dow, dtype=np.float32)], nb_cells, 0)]
 
 		# 2) mountainess (nbCells, 1, nbAltitudes)
-		all_X += [mountainess * np.ones((nb_cells, 1, nb_altitudes), dtype=np.float)]
+		all_X += [mountainess * np.ones((nb_cells, 1, nb_altitudes), dtype=np.float32)]
 
 		# 3) other (1, nbCells, nbHours, dimOther)
-		other = np.empty((nb_cells, 1, 3, other_dim), dtype=np.float)
+		other = np.empty((nb_cells, 1, 3, other_dim), dtype=np.float32)
 		for h in range(3):
 			other[:, 0, h, :] = self.X_other[h][lines, :]
 		all_X += [other]
 
 		# 4) precipitations (nbCells, 1, nbHours, dimRain)
-		rain = np.empty((nb_cells, 1, 3, humidity_dim), dtype=np.float)
+		rain = np.empty((nb_cells, 1, 3, humidity_dim), dtype=np.float32)
 		for h in range(3):
 			rain[:, 0, h, :] = self.X_rain[h][lines, :]
 		all_X += [rain]
 
 		# 5) wind (nbCells, 1, nbAltitudes, nbHours, dimWind)
-		wind = np.empty((nb_cells, 1, nb_altitudes, 3, self.wind_dim), dtype=np.float)
+		wind = np.empty((nb_cells, 1, nb_altitudes, 3, self.wind_dim), dtype=np.float32)
 		for h in range(3):
 			for alt in range(nb_altitudes):
 				wind[:, 0, alt, h, :] = self.X_wind[h][lines, alt*self.wind_dim:(alt+1)*self.wind_dim]

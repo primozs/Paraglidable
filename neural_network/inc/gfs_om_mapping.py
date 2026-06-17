@@ -19,7 +19,7 @@ SURFACE_OM_NAMES = {
 # GRIB parameter name -> Open-Meteo pressure-level name prefix
 PRESSURE_OM_PREFIX = {
 	'Vertical velocity': 'vertical_velocity',
-	'Geopotential Height': 'geopotential_height',
+	'Geopotential height': 'geopotential_height',
 	'Absolute vorticity': 'absolute_vorticity',
 	'Temperature': 'temperature',
 	'Relative humidity': 'relative_humidity',
@@ -51,7 +51,7 @@ def om_child_names_for_parameters_vector(parameters_vector):
 		level_type, level_value = levels[0]
 		if level_type == 'isobaricInhPa':
 			names.append(om_child_name(grib_name, level_hpa=level_value))
-		elif level_type in ('entireAtmosphere', 'unknown') or grib_name in SURFACE_OM_NAMES:
+		elif level_type in ('entireAtmosphere', 'unknown', 'atmosphereSingleLayer') or grib_name in SURFACE_OM_NAMES:
 			names.append(om_child_name(grib_name))
 		else:
 			raise ValueError('Unsupported level type: %s in %s' % (level_type, param))

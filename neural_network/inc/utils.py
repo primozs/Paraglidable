@@ -56,14 +56,14 @@ class Utils:
 		nbVals = UVcols.shape[0]
 
 		if False:
-			res = np.empty((nbVals, n), dtype=np.float)
+			res = np.empty((nbVals, n), dtype=np.float32)
 			for ia in range(n):
 				a = float(ia) / float(n) * 2.0 * math.pi
 				res[:, ia] = np.clip(math.cos(a) * UVcols[:, 0] + math.sin(a) * UVcols[:, 1], a_min=0.0, a_max=None)
 		else:
 			angle = np.mod((np.around(np.arctan2(UVcols[:,1], UVcols[:,0]) / (2.0*math.pi) * n) + n/2).astype(int), n)
 
-			res = np.zeros((nbVals, n), dtype=np.float)
+			res = np.zeros((nbVals, n), dtype=np.float32)
 			res[np.arange(nbVals), angle] = np.sqrt(UVcols[:, 0]*UVcols[:, 0] + UVcols[:, 1]*UVcols[:, 1])
 			#print res
 
@@ -73,7 +73,7 @@ class Utils:
 	# X_wind_UV must be UVUVUVUV...
 	@staticmethod
 	def convert_wind_matrix(X_wind_UV, nbWindDims):
-		X_wind = np.empty((X_wind_UV.shape[0], nbWindDims*X_wind_UV.shape[1]//2), dtype=np.float)
+		X_wind = np.empty((X_wind_UV.shape[0], nbWindDims*X_wind_UV.shape[1]//2), dtype=np.float32)
 		for w in range(X_wind_UV.shape[1]//2):
 			X_wind[:,range(8*w,8*(w+1))] = Utils.wind_UV_to_n(X_wind_UV[:,range(2*w,2*(w+1))], nbWindDims)
 		return X_wind

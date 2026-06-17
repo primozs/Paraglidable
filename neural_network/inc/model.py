@@ -213,8 +213,8 @@ class get_wind_block_spots(tf.keras.layers.Layer):
 
 		# x_permuted (?, 5, 8)
 		for s in range(self.nb_spots):
-			interpolation_kernel = tf.keras.backend.clip(np.array([range(nb_altitudes)], dtype=np.float) - self.alt[s,:] + 1.0, 0.0, 1.0) - \
-			                       tf.keras.backend.clip(np.array([range(nb_altitudes)], dtype=np.float) - self.alt[s,:]      , 0.0, 1.0)
+			interpolation_kernel = tf.keras.backend.clip(np.array([range(nb_altitudes)], dtype=np.float32) - self.alt[s,:] + 1.0, 0.0, 1.0) - \
+			                       tf.keras.backend.clip(np.array([range(nb_altitudes)], dtype=np.float32) - self.alt[s,:]      , 0.0, 1.0)
 
 			wind_factor = tf.keras.backend.batch_dot(x_reshaped, tf.keras.backend.reshape(self.windWeights[s,:], (1, wind_dim)), axes=1) # (?, 1)
 			wind_factor_each_alt     = tf.keras.backend.reshape(wind_factor, (-1, nb_altitudes)) # (?, 5)
@@ -253,7 +253,7 @@ class get_wind_block_cells(tf.keras.layers.Layer):
 		self.mountainess_factor = self.add_weight(name        = 'mountainess_factor',
 		                                          shape       = (1,), # un coeff pour la plaine et un pour la montagne
 		                                          trainable   = True,
-		                                          initializer = tf.keras.initializers.Constant(value=np.zeros((1,))), dtype=np.float)
+		                                          initializer = tf.keras.initializers.Constant(value=np.zeros((1,))), dtype=np.float32)
 
 		super(get_wind_block_cells, self).build(inputs_shape)  # Be sure to call this at the end
 
@@ -322,7 +322,7 @@ class get_population_block(tf.keras.layers.Layer):
 		prediction, date, dow = x
 
 		# I used to force sunday=1. but the convergence is more difficult like that.
-		#dow_factor7 = tf.keras.backend.concatenate([self.var_dow_factor6, tf.keras.backend.constant(np.ones((1, 1), dtype=np.float))])  # sunday factor if forced to 1
+		#dow_factor7 = tf.keras.backend.concatenate([self.var_dow_factor6, tf.keras.backend.constant(np.ones((1, 1), dtype=np.float32))])  # sunday factor if forced to 1
 		dow_factor7 = self.var_dow_factor
 
 		prediction        = tf.keras.backend.repeat_elements(prediction, self.super_resolution*self.super_resolution, 1) # (?, nbCells*super_resolution^2, nbAltitudes)
@@ -426,11 +426,11 @@ class ModelCells:
 		# Shared variables
 		# ==============================================================================================================
 
-		var_date_factor = tf.keras.backend.variable(np.array([[1.275]], dtype=np.float), name="var_date_factor")
+		var_date_factor = tf.keras.backend.variable(np.array([[1.275]], dtype=np.float32), name="var_date_factor")
 		if ModelSettings.optimize_dow:
-			var_dow_factor  = tf.keras.backend.variable(np.array(ModelSettings.dow_init, dtype=np.float), name="var_dow_factor")
+			var_dow_factor  = tf.keras.backend.variable(np.array(ModelSettings.dow_init, dtype=np.float32), name="var_dow_factor")
 		else:
-			var_dow_factor  = tf.keras.backend.constant(np.array(ModelSettings.dow_init, dtype=np.float), name="var_dow_factor")
+			var_dow_factor  = tf.keras.backend.constant(np.array(ModelSettings.dow_init, dtype=np.float32), name="var_dow_factor")
 
 		# ==============================================================================================================
 		# Inputs

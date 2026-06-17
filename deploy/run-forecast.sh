@@ -11,8 +11,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 IMAGE="${PARAGLIDABLE_IMAGE:-registry.susa.cloud/paraglidable-forecast:latest}"
-WORKSPACE="${PARAGLIDABLE_WORKSPACE:-/drives/drive2/paraglidable}"
-MODELS="${PARAGLIDABLE_MODELS:-${WORKSPACE}/models}"
+WORKSPACE="${PARAGLIDABLE_WORKSPACE:-/drives/drive2/paraglidable/data}"
+MODELS="${PARAGLIDABLE_MODELS:-/drives/drive2/paraglidable/data/models}"
 BBOX="${PARAGLIDABLE_BBOX:-full}"
 MAX_DAYS="${PARAGLIDABLE_MAX_DAYS:-10}"
 OUTPUT_MODE="${PARAGLIDABLE_OUTPUT_MODE:-minimal}"

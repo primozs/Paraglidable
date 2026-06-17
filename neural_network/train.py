@@ -160,7 +160,7 @@ class Train:
 		all_X += [self.X_dow]
 
 		# 2) mountainess (nb_days, nb_cells, nb_altitudes)
-		all_X += [np.repeat(np.array([self.flights_data.cellKAltitudeMountainess[c][alt] for c in model_content.cells() for alt in range(self.nb_altitudes)], dtype=np.float).reshape(1, model_content.nbCells(), self.nb_altitudes), self.nb_days, 0)]
+		all_X += [np.repeat(np.array([self.flights_data.cellKAltitudeMountainess[c][alt] for c in model_content.cells() for alt in range(self.nb_altitudes)], dtype=np.float64).reshape(1, model_content.nbCells(), self.nb_altitudes), self.nb_days, 0)]
 
 		# 3) other (nb_days, nb_cells, nbHours, dimOther)
 		all_X += [np.stack([ np.stack([self.X_other[h][[c * self.nb_days + d for d in range(self.nb_days)], :] for c in model_content.cells()], 1) for h in range(3)], 2)]
