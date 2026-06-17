@@ -2,56 +2,82 @@
 
 # Paraglidable
 
-Paraglidable is an A.I.-based flying conditions forecasting program for paragliding.<br/>
-You can find it live here: https://paraglidable.com
+Paraglidable is an A.I.-based flying conditions forecasting program for paragliding.
 
-This repository contains:
-* Scripts for setting and training the neural network, downloading +10 days forecasts data from third parties and running a prediction in `/neural_network/`
-* Program for generating the map tiles from a prediction in `/tiler/`
-* Complete web site in `/www/`
+Live site: [paraglidable.com](https://paraglidable.com)
+
+The system learns from historical XC flight reports and NOAA GFS weather data, then predicts flyability across Europe and surrounding regions for the next 10 days. Results are shown on an interactive map with per-takeoff spot detail.
+
+## What is in this repository
+
+| Directory | Purpose |
+|-----------|---------|
+| [`neural_network/`](neural_network/) | Model training, GFS download, prediction, and forecast orchestration |
+| [`tiler/`](tiler/) | C++/Qt program that renders forecast values into map tiles |
+| [`www/`](www/) | Web frontend (Leaflet map) and PHP API |
+| [`scripts/`](scripts/) | Data download, tiler build, and server helpers |
+| [`docker/`](docker/) | Docker image for the supported development workflow |
+| [`docs/`](docs/) | Project documentation |
+
+## Documentation
+
+- **[Documentation index](docs/README.md)** — start here
+- **[Architecture](docs/ARCHITECTURE.md)** — system design and data flow
+- **[Getting started](docs/GETTING_STARTED.md)** — installation and usage
+- **[API reference](docs/API.md)** — HTTP API for programmatic access
+- **[Neural network](neural_network/README.md)** — model design, dataset, and training (detailed)
 
 ## Requirements
 
-The easiest way to start playing with Paraglidable is to use [Docker](https://www.docker.com). I will only provide support for this workflow. But you can also check the [Dockerfile](docker/Dockerfile) and install dependencies on your own.
+The easiest way to work with Paraglidable is [Docker](https://www.docker.com). See the [Dockerfile](docker/Dockerfile) for the full dependency list.
 
-The main dependencies are:
-* [Python 3](https://www.python.org/)
-* [TensorFlow 2](https://www.tensorflow.org/)
-* [Qt 5](https://www.qt.io/)
-* [Apache HTTP Server](https://httpd.apache.org/) with [PHP](https://www.php.net/)
+Main dependencies:
 
-## Installation
+- [Python 3](https://www.python.org/) + [TensorFlow 2](https://www.tensorflow.org/)
+- [Qt 5](https://www.qt.io/) (tiler)
+- [Apache HTTP Server](https://httpd.apache.org/) + [PHP](https://www.php.net/)
+
+## Quick start
 
 ```bash
 git clone https://github.com/AntoineMeler/Paraglidable.git
 
 docker build -t paraglidable Paraglidable/docker/
-docker run -it -p 8001:80 -p 8888:8888 -v $(pwd)/Paraglidable:/workspaces/Paraglidable paraglidable
+docker run -it -p 8001:80 -p 8888:8888 \
+  -v $(pwd)/Paraglidable:/workspaces/Paraglidable paraglidable
 
 cd /workspaces/Paraglidable/scripts/
-python download_data.py             # Download training weather and flights data (200MB)
-python download_elevation_tiles.py  # Download elevation data (260MB)
-python download_background_tiles.py # Download background tiles (facultative) (180MB)
+python download_data.py             # Training data (~200 MB)
+python download_elevation_tiles.py  # Elevation tiles (~260 MB)
+python download_background_tiles.py # Background tiles, optional (~180 MB)
 sh build_tiler.sh                   # Build the C++ tiler
 ```
 
-You're all set!
+Then run a forecast and start the web server:
 
-## Usage
+```bash
+cd /workspaces/Paraglidable/neural_network/
+python forecast.py
 
-* `/neural_network/train.py` run a new training
-* `/neural_network/forecast.py` run +10 days forecast and generate tiles
-* `/scripts/start_server.sh` start Apache server to visualize the forecast on the local website
+cd /workspaces/Paraglidable/scripts/
+sh start_server.sh
+# → http://localhost:8001
+```
 
-## Docummentation
+See [Getting started](docs/GETTING_STARTED.md) for full details.
 
-### Neural Network
+## Common tasks
 
-You can find the neural network description here: [neural network documentation](neural_network/)
+| Task | Command |
+|------|---------|
+| Train a new model | `cd neural_network && python train.py` |
+| Run a 10-day forecast | `cd neural_network && python forecast.py` |
+| Start local web server | `cd scripts && sh start_server.sh` |
+| Start Jupyter (NN docs) | `cd scripts && sh start_jupyter.sh` |
 
 ## Contributing
 
-Contributions on any subject are welcome by doing a [pull request from a fork](https://help.github.com/en/github/collaborating-with-issues-and-pull-requests/creating-a-pull-request-from-a-fork)!
+Contributions are welcome via [pull request from a fork](https://help.github.com/en/github/collaborating-with-issues-and-pull-requests/creating-a-pull-request-from-a-fork).
 
 ## License
 

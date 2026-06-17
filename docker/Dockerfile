@@ -24,5 +24,6 @@ USER $USERNAME
 
 RUN sudo pip install glob3 tqdm colorama requests pandas matplotlib pillow numba pyproj jupyter
 RUN sudo pip install pygrib
+RUN sudo pip install omfiles
 RUN sudo pip install https://github.com/matplotlib/basemap/archive/master.zip
 

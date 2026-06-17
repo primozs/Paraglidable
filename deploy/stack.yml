@@ -1,0 +1,31 @@
+version: "3.8"
+
+# Standalone stack — independent of meteo-stenar-si.
+# Deploy: docker stack deploy -c deploy/stack.yml paraglidable-forecast
+# Cron (preferred): deploy/run-forecast.sh — one-shot docker run + rsync handoff.
+
+services:
+  paraglidable-forecast:
+    image: registry.susa.cloud/paraglidable-forecast:v0.0.1
+    environment:
+      TZ: Europe/Ljubljana
+      DATA_SPATIAL_DIRECTORY: /workspace/data_spatial/
+      PARAGLIDABLE_GRIB_CACHE: /workspace/cache/grib
+      PARAGLIDABLE_LAST_RUN_DIR: /workspace/cache/run_markers
+      PARAGLIDABLE_BBOX: full
+      PARAGLIDABLE_OUTPUT_MODE: minimal
+    volumes:
+      - /drives/drive2/paraglidable:/workspace
+      - /drives/drive2/paraglidable/models:/app/neural_network/bin/models:ro
+    logging:
+      driver: json-file
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"
+          memory: 8G
+        reservations:
+          cpus: "2.0"
+          memory: 4G
+      restart_policy:
+        condition: none

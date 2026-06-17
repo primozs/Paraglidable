@@ -1,0 +1,4 @@
+# Open-Meteo / Stenar integration (GRIB download + write paraglidable_flyability OM)
+omfiles>=1.0.0
+numpy>=1.20
+requests>=2.28
