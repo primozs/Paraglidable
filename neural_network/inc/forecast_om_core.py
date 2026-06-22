@@ -12,6 +12,7 @@ from inc.forecast_grid import (
 	merged_grid_latitudes,
 	merged_grid_shape,
 	reshape_flat_to_merged_grid,
+	wgs84_lon_deg,
 )
 from inc.grib_downloader import GribDownloadError
 from inc.paraglidable_spatial_variables import (
@@ -104,8 +105,9 @@ def flat_channels_to_merged_grids(
 	channels: Dict[str, np.ndarray],
 	crops: Sequence[Tuple[int, int, int, int]],
 ) -> Dict[str, np.ndarray]:
+	"""Reshape flat vectors to (ny, nx) with row 0 = southern edge (WML contract)."""
 	return {
-		name: reshape_flat_to_merged_grid(values, crops)
+		name: np.flipud(reshape_flat_to_merged_grid(values, crops))
 		for name, values in channels.items()
 	}
 
@@ -181,13 +183,15 @@ def finalize_catalog(
 		grid_ny=ny,
 		temporal_resolution_seconds=86400,
 		grid_lat_min=float(latitudes[-1]),
-		grid_lon_min=float(longitudes[0]),
+		grid_lon_min=wgs84_lon_deg(float(longitudes[0])),
 	)
+	lon_min = wgs84_lon_deg(float(merged_grid_longitudes(lons, crops)[0]))
+	lon_max = wgs84_lon_deg(float(merged_grid_longitudes(lons, crops)[-1]))
 	return {
 		'grid_ny': ny,
 		'grid_nx': nx,
 		'lat_min': float(merged_grid_latitudes(lats, crops)[-1]),
 		'lat_max': float(merged_grid_latitudes(lats, crops)[0]),
-		'lon_min': float(merged_grid_longitudes(lons, crops)[0]),
-		'lon_max': float(merged_grid_longitudes(lons, crops)[-1]),
+		'lon_min': lon_min,
+		'lon_max': lon_max,
 	}

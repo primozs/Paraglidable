@@ -72,9 +72,45 @@ def get_latest_gfs_run_ids(grid: str = GFS_GRID, limit: int = 4) -> List[str]:
 	return run_ids[:limit]
 
 
+def _probe_run_url(run_id: str, grid: str = GFS_GRID) -> str:
+	"""Minimal NOMADS filter URL to test whether a GFS run has published GRIB."""
+	init_hour = int(run_id[-2:])
+	dir_part = run_id[0:8] + '%2F' + run_id[-2:]
+	return (
+		NOMADS_FILTER.format(grid=grid)
+		+ '?file=gfs.t'
+		+ ('%02d' % init_hour)
+		+ 'z.pgrb2.'
+		+ grid
+		+ '.f000&var_TMP=on&lev_500_mb=on'
+		+ '&leftlon=0&rightlon=360&toplat=90&bottomlat=-90'
+		+ '&dir=%2Fgfs.'
+		+ dir_part
+		+ '%2Fatmos'
+	)
+
+
+def is_gfs_run_available(run_id: str, grid: str = GFS_GRID) -> bool:
+	"""True when NOAA has published at least f000 for this GFS run."""
+	try:
+		response = requests.head(_probe_run_url(run_id, grid), timeout=30, allow_redirects=True)
+		return response.status_code == 200
+	except requests.RequestException:
+		return False
+
+
 def resolve_latest_gfs_reference_time() -> Tuple[str, datetime.datetime]:
-	run_id = get_latest_gfs_run_ids()[0]
-	return reference_time_iso(run_id), _run_id_to_reference_time(run_id)
+	run_ids = get_latest_gfs_run_ids()
+	for run_id in run_ids:
+		if is_gfs_run_available(run_id):
+			if run_id != run_ids[0]:
+				Verbose.print_text(
+					0,
+					'Latest GFS run %s not yet on NOAA; using %s'
+					% (run_ids[0], run_id),
+				)
+			return reference_time_iso(run_id), _run_id_to_reference_time(run_id)
+	raise GribDownloadError('No published GFS runs found on NOAA')
 
 
 def bbox_filter_bounds(bbox_name: str) -> Tuple[float, float, float, float]:
@@ -144,6 +180,14 @@ def forecast_day_valid_times(reference_time: datetime.datetime, forecast_day: da
 	]
 
 
+def forecast_day_grib_paths(cache_dir: str, forecast_day: datetime.date) -> List[str]:
+	"""Cache paths for 06/12/18 UTC valid times on forecast_day (always three slots)."""
+	return [
+		grib_cache_path(cache_dir, valid_time)
+		for valid_time in forecast_day_valid_times(None, forecast_day)
+	]
+
+
 def forecast_day_grib_plan(
 	cache_dir: str,
 	run_id: str,
@@ -151,7 +195,7 @@ def forecast_day_grib_plan(
 	forecast_day: datetime.date,
 	bbox_name: str,
 ) -> List[Tuple[str, datetime.datetime, int]]:
-	"""Return (local_path, valid_time, forecast_hour) for one forecast calendar day."""
+	"""Return (local_path, valid_time, forecast_hour) downloadable from this GFS run."""
 	plan = []
 	for valid_time in forecast_day_valid_times(reference_time, forecast_day):
 		offset = int((valid_time - reference_time).total_seconds() // 3600)
@@ -189,21 +233,22 @@ def ensure_forecast_day_gribs(
 	forecast_day: datetime.date,
 	bbox_name: str,
 	download: bool = True,
-) -> List[str]:
+) -> Tuple[List[str], List[str]]:
 	"""
-	Download (if needed) three bbox-filtered GRIB files for 06/12/18 UTC on forecast_day.
+	Download bbox-filtered GRIB for 06/12/18 UTC slots available from this GFS run.
 
-	Returns local paths in valid-time order.
+	Returns (all_cache_paths, freshly_downloaded_paths). Inference needs all three
+	cache paths; earlier cron runs may have already filled morning slots.
 	"""
-	paths = []
+	downloaded = []
 	for path, valid_time, forecast_hour in forecast_day_grib_plan(
 		cache_dir, run_id, reference_time, forecast_day, bbox_name
 	):
 		if download and (not os.path.isfile(path) or os.path.getsize(path) < 5000):
 			url = build_filter_url(run_id, forecast_hour, bbox_name)
 			download_grib(url, path)
-		paths.append(path)
-	return paths
+			downloaded.append(path)
+	return forecast_day_grib_paths(cache_dir, forecast_day), downloaded
 
 
 def remove_grib_files(paths: Sequence[str]):

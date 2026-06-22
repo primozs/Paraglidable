@@ -190,6 +190,21 @@ Primary production path is `run-forecast.sh` via cron or crontab.
 
 ## Health checks
 
+Grid contract (map clients require WGS84 `grid_lon_min` in −180…180° and south-first OM rows):
+
+```bash
+./deploy/verify-spatial-catalog.sh
+HOST=https://meteo.stenar.si ./deploy/verify-spatial-catalog.sh
+```
+
+After changing ingest grid metadata or row order, **rebuild the Docker image, re-run forecast, and rsync**:
+
+```bash
+./deploy/build.sh
+./deploy/run-forecast.sh
+./deploy/verify-spatial-catalog.sh
+```
+
 Local catalog (after forecast):
 
 ```bash

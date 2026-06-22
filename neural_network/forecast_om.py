@@ -22,6 +22,7 @@ from inc.gfs_om_reader import compute_bbox_crops, gfs025_global_lat_lon
 from inc.grib_downloader import (
 	GribDownloadError,
 	ensure_forecast_day_gribs,
+	forecast_day_grib_paths,
 	forecast_day_grib_plan,
 	remove_grib_files,
 	resolve_latest_gfs_reference_time,
@@ -112,6 +113,10 @@ class ForecastOm:
 				self.grib_cache_dir, run_id, reference_time, forecast_day, self.bbox_name
 			)
 			if dry_run:
+				required = forecast_day_grib_paths(self.grib_cache_dir, forecast_day)
+				for path in required:
+					state = 'cached' if os.path.isfile(path) and os.path.getsize(path) >= 5000 else 'missing'
+					Verbose.print_text(1, '  need %s (%s)' % (path, state))
 				for path, valid_time, forecast_hour in plan:
 					Verbose.print_text(
 						1,
@@ -120,14 +125,22 @@ class ForecastOm:
 					)
 				continue
 
-			grib_paths = ensure_forecast_day_gribs(
-				self.grib_cache_dir,
-				run_id,
-				reference_time,
-				forecast_day,
-				self.bbox_name,
-				download=True,
-			)
+			try:
+				grib_paths, downloaded_paths = ensure_forecast_day_gribs(
+					self.grib_cache_dir,
+					run_id,
+					reference_time,
+					forecast_day,
+					self.bbox_name,
+					download=True,
+				)
+			except GribDownloadError as exc:
+				Verbose.print_text(
+					1,
+					'  skipped (forecast hour not yet on NOAA: %s)' % exc,
+				)
+				break
+
 			try:
 				out_path = process_forecast_day(
 					self.models_directory,
@@ -141,10 +154,21 @@ class ForecastOm:
 				)
 			finally:
 				if not keep_grib:
-					remove_grib_files(grib_paths)
+					remove_grib_files(downloaded_paths)
 
 			if out_path is None:
-				Verbose.print_text(1, '  skipped (missing or invalid GRIB)')
+				missing = [
+					p for p in grib_paths
+					if not os.path.isfile(p) or os.path.getsize(p) < 5000
+				]
+				if missing:
+					Verbose.print_text(
+						1,
+						'  skipped (need 06/12/18 UTC GRIB; missing %d of %d)'
+						% (len(missing), len(grib_paths)),
+					)
+				else:
+					Verbose.print_text(1, '  skipped (missing or invalid GRIB)')
 				continue
 			Verbose.print_text(0, '  wrote %s' % out_path)
 			written.append(out_path)

@@ -7,6 +7,12 @@ from typing import List, Sequence, Tuple
 import numpy as np
 
 
+def wgs84_lon_deg(lon: float) -> float:
+	"""Normalize longitude to WGS84 [-180, 180] for map-client grid metadata."""
+	x = lon % 360.0
+	return x - 360.0 if x > 180.0 else x
+
+
 def merged_grid_shape(crops: Sequence[Tuple[int, int, int, int]]) -> Tuple[int, int]:
 	"""Height and width of the horizontally merged crop grid."""
 	if not crops:
